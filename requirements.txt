@@ -2,4 +2,8 @@ pytest
 ruff
 pyyaml
 pydantic
-tree-sitter
+tree-sitter>=0.25,<0.28
+tree-sitter-python>=0.23,<0.26
+tree-sitter-typescript>=0.23.2,<0.24
+
+-e .[dev]
