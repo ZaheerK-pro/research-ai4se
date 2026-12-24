@@ -2,43 +2,91 @@
 # Python
 __pycache__/
 *.py[cod]
-*.egg-info/
-dist/
-build/
+*$py.class
+*.so
+.Python
 
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
+env/
+ENV/
+
+# Packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml/
+
+# Ruff and other tools
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+.pyre/
 
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
 
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
 # Jupyter
 .ipynb_checkpoints/
 
-# Research datasets
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
+# Logs
+*.log
+logs/
 
-# Experiment outputs
-results/*
+# Research-generated outputs
+results/metrics/*
+results/reports/*
+results/plots/*
+results/logs/*
+
+# Keep result directory structure
 !results/metrics/.gitkeep
 !results/reports/.gitkeep
+!results/plots/.gitkeep
+!results/logs/.gitkeep
 
-# Model weights
+# Large datasets and model files
+data/raw/*
+data/interim/*
+data/processed/*
+data/external/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!data/external/.gitkeep
+
 *.pt
 *.pth
-*.bin
+*.ckpt
 *.safetensors
+*.onnx
+*.h5
+*.pkl
+*.pickl
+*.joblib
+*.bin
 
-# IDE
-.vscode/
-.idea/
-
-# OS
-.DS_Store
-Thumbs.db
+# OS/editor temporary files
+*.tmp
+*.bak
