@@ -1,0 +1,73 @@
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "context-aware-code-intelligence"
+version = "0.1.0"
+description = "Research framework for context-aware software defect detection and automated code repair."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Research Project Contributors" }
+]
+dependencies = [
+    "tree-sitter>=0.25,<0.28",
+    "tree-sitter-python>=0.23,<0.26",
+    "tree-sitter-typescript>=0.23.2,<0.24",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.9.0",
+    "pytest-cov>=5.0",
+]
+
+[project.scripts]
+caci = "caci.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers"
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src"]
+
+# Exclude datasets, generated outputs and notebooks from linting.
+extend-exclude = [
+    "data",
+    "results",
+    "notebooks",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # Pyflakes
+    "I",    # Import sorting
+    "B",    # Bugbear
+    "UP",   # Python upgrade suggestions
+]
+ignore = [
+    "E501", # Formatter handles most line-length issues
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["caci"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
