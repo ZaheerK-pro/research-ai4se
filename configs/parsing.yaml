@@ -1,0 +1,6 @@
+encoding: utf-8
+on_decode_error: fail_file
+supported_languages:
+  - python
+report:
+  default_output: results/reports/parsing_report.json
