@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7ef">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <title>CACI | Repository Intelligence</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1c261e;
+        --muted: #4e5e50;
+        --subtle: #617061;
+        --page: #f6f7ef;
+        --surface: #fffefa;
+        --surface-soft: #f0f5eb;
+        --green: #477a53;
+        --green-dark: #315d3c;
+        --green-pale: #e3efdf;
+        --cream: #f4eddd;
+        --line: #d8e2d4;
+        --danger: #963f35;
+        --danger-soft: #f8e9e4;
+        --radius-lg: 20px;
+        --radius-md: 13px;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse at 8% -10%, #e0eddb 0, transparent 35rem),
+          radial-gradient(ellipse at 100% 7%, #f0e9d8 0, transparent 28rem),
+          var(--page);
+      }
+
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+      button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible {
+        outline: 3px solid #76a67b;
+        outline-offset: 3px;
+      }
+
+      .shell { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }
+      header { padding: 24px 0 52px; }
+      .brand { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 800; letter-spacing: .04em; }
+      .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #315d3c; border-radius: 14px; color: #fffefa; background: linear-gradient(145deg, #477a53, #315d3c); box-shadow: 0 8px 22px #315d3c2b; }
+      .brand-mark svg { width: 23px; height: 23px; }
+      .brand small { display: block; margin-top: 3px; color: var(--subtle); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+      main { padding-bottom: 80px; }
+
+      .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: clamp(32px, 7vw, 88px); align-items: end; margin-bottom: 32px; }
+      .eyebrow { color: var(--green-dark); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+      h1 { max-width: 760px; margin: 14px 0 16px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(40px, 5.4vw, 68px); font-weight: 600; line-height: 1.04; letter-spacing: -.045em; }
+      .hero-highlight { color: var(--green-dark); }
+      .hero p { max-width: 620px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; }
+      .scope-note { position: relative; padding: 23px 24px; border: 1px solid #d5e2d0; border-radius: var(--radius-lg); color: var(--muted); background: linear-gradient(145deg, #fffefa, #f3f6ed); box-shadow: 0 18px 45px #263c2610; font-size: 13px; line-height: 1.7; }
+      .scope-kicker { display: flex; align-items: center; gap: 8px; margin-bottom: 13px; color: var(--green-dark); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+      .scope-kicker span { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; color: var(--green-dark); background: var(--green-pale); }
+      .scope-kicker svg { width: 13px; height: 13px; }
+      .scope-note strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 15px; }
+
+      .analyzer, .report-panel { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 20px 55px #263c260e; }
+      .analyzer { padding: 0; overflow: hidden; }
+      .analyzer-heading { display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 22px 26px 18px; border-bottom: 1px solid var(--line); background: linear-gradient(100deg, #f7f8f1, #fffefa 72%); }
+      .analyzer-heading h2 { margin: 5px 0 0; font-size: 19px; letter-spacing: -.025em; }
+      .analyzer-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+      .limit-pill { flex: 0 0 auto; padding: 7px 11px; border: 1px solid #d5e4d1; border-radius: 20px; color: var(--green-dark); background: var(--green-pale); font-size: 10px; font-weight: 750; }
+      .analyzer-body { padding: 21px 26px 23px; }
+      .form-row { display: grid; grid-template-columns: minmax(0, 1fr) 156px auto; gap: 13px; align-items: end; }
+      label { display: block; margin-bottom: 8px; color: var(--ink); font-size: 12px; font-weight: 750; }
+      input, select { width: 100%; min-height: 50px; padding: 0 14px; border: 1px solid #cbd8c8; border-radius: 11px; color: var(--ink); background: #fffefa; transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+      input:focus, select:focus { border-color: var(--green); outline: none; background: #fff; box-shadow: 0 0 0 3px #477a5324; }
+      input::placeholder { color: #687568; }
+      .submit { display: inline-flex; justify-content: center; align-items: center; gap: 9px; min-height: 50px; padding: 0 20px; border: 1px solid var(--green-dark); border-radius: 11px; color: #fffefa; background: linear-gradient(125deg, #477a53, #315d3c); box-shadow: 0 8px 20px #315d3c25; font-size: 13px; font-weight: 800; white-space: nowrap; transition: filter .18s ease, transform .18s ease, box-shadow .18s ease; }
+      .submit svg { width: 16px; height: 16px; }
+      .submit:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 12px 25px #315d3c32; }
+      .submit:disabled { cursor: wait; opacity: .75; transform: none; }
+      .advanced-options { margin-top: 17px; border-top: 1px solid var(--line); }
+      .advanced-options summary { display: flex; justify-content: space-between; align-items: center; padding: 13px 2px 0; color: var(--muted); font-size: 11px; font-weight: 750; }
+      .advanced-options summary span { color: var(--subtle); font-weight: 550; }
+      .api-key-row { margin-top: 14px; }
+      .hint { margin: 12px 0 0; color: var(--subtle); font-size: 11px; line-height: 1.65; }
+
+      #status { display: none; margin-top: 15px; padding: 13px 15px; border: 1px solid #cbdcc5; border-radius: 11px; color: var(--green-dark); background: #eff5eb; font-size: 12px; line-height: 1.55; }
+      #status.error { display: block; border-color: #e8c9c0; color: var(--danger); background: var(--danger-soft); }
+      #status.visible { display: block; }
+      .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #ffffff80; border-top-color: #fffefa; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .hidden { display: none !important; }
+
+      #report { margin-top: 30px; scroll-margin-top: 20px; }
+      .report-head { display: flex; justify-content: space-between; gap: 18px; align-items: center; padding: 23px 26px; border-bottom: 1px solid var(--line); background: linear-gradient(100deg, #f7f8f1, #fffefa 72%); }
+      .report-title { min-width: 0; }
+      .report-kicker { display: block; margin-bottom: 6px; color: var(--green-dark); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+      .report-head h2 { margin: 0 0 5px; font-size: 22px; letter-spacing: -.03em; overflow-wrap: anywhere; }
+      .repo-link { color: var(--green-dark); text-decoration: none; font-size: 12px; overflow-wrap: anywhere; }
+      .repo-link:hover { text-decoration: underline; }
+      .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .download, .view-button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; border: 1px solid #cbd8c8; border-radius: 10px; color: var(--ink); background: var(--surface); font-size: 11px; font-weight: 750; transition: border-color .16s ease, background .16s ease, color .16s ease; }
+      .download { display: inline-flex; align-items: center; gap: 8px; }
+      .download svg { width: 15px; height: 15px; color: var(--green-dark); }
+      .download:hover, .view-button:hover { border-color: #8eae8d; background: #f2f6ee; }
+      .view-button[aria-pressed="true"] { border-color: #9ab998; color: var(--green-dark); background: var(--green-pale); }
+      .view-toggle { display: flex; gap: 6px; width: fit-content; margin: 18px 22px 0; padding: 5px; border: 1px solid var(--line); border-radius: 13px; background: #f2f4ec; }
+      .setup-guide-panel { margin: 18px 22px; padding: 0 18px 18px; }
+      .setup-guide-panel > .panel-title { margin: 0 -18px 16px; }
+      .guide-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      .guide-actions .download { min-height: 34px; padding: 0 11px; font-size: 11px; }
+      .guide-intro { margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+      .guide-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-bottom: 16px; }
+      .guide-fact { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: #f7f8f2; }
+      .guide-fact strong, .guide-fact span, .guide-fact small { display: block; overflow-wrap: anywhere; }
+      .guide-fact strong { font-size: 12px; }
+      .guide-fact span { margin-top: 4px; color: var(--muted); font-size: 11px; }
+      .guide-fact small { margin-top: 7px; color: var(--green-dark); font-size: 10px; font-weight: 750; text-transform: uppercase; }
+      .guide-section { margin-top: 15px; }
+      .guide-section h4 { margin: 0 0 8px; font-size: 13px; }
+      .guide-list { display: grid; gap: 7px; margin: 0; padding-left: 19px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+      .guide-list code, .guide-command code { color: var(--green-dark); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+      .guide-command { margin: 6px 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: #f7f8f2; font-size: 11px; }
+      .guide-safe-env { max-height: 240px; overflow: auto; padding: 12px; border: 1px solid #d5e2d0; border-radius: 9px; color: var(--green-dark); background: #f1f5ec; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+      .guide-warning { padding: 10px 12px; border-left: 3px solid #91ae7d; border-radius: 0 8px 8px 0; color: var(--muted); background: #f3f6ed; font-size: 11px; line-height: 1.6; }
+      .guide-subsection { margin-top: 10px; border: 1px solid var(--line); border-radius: 9px; }
+      .guide-subsection summary { padding: 10px 12px; font-size: 12px; }
+      .guide-subsection-body { padding: 0 12px 12px; }
+
+      .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; padding: 18px 22px 21px; }
+      .metric { min-width: 0; padding: 15px 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: linear-gradient(145deg, #fffefa, #f7f8f2); box-shadow: 0 5px 16px #263c2608; transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
+      .metric:hover { border-color: #a9c5a5; transform: translateY(-1px); box-shadow: 0 10px 22px #263c2610; }
+      .metric-value { color: var(--ink); font-size: 26px; font-weight: 820; letter-spacing: -.045em; }
+      .metric-label { margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+      .report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; padding: 0 22px 22px; }
+      .report-panel { min-width: 0; overflow: hidden; box-shadow: none; }
+      .panel-title { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 14px 17px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 780; }
+      .panel-body { padding: 16px 17px; }
+      .language-list { display: grid; gap: 11px; }
+      .language-row { display: grid; grid-template-columns: 95px 1fr auto; gap: 10px; align-items: center; color: var(--ink); font-size: 12px; }
+      .bar { height: 7px; overflow: hidden; border-radius: 9px; background: #e4eadf; }
+      .bar span { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+      .language-status { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+      .muted { color: var(--muted); }
+      .error-list { display: grid; gap: 10px; max-height: 300px; overflow: auto; }
+      .error-item { padding: 11px 12px; border-left: 3px solid #bf6b56; border-radius: 0 8px 8px 0; color: #4f322d; background: var(--danger-soft); font-size: 12px; line-height: 1.55; }
+      .error-item strong { display: block; color: var(--danger); }
+      .suggestion-panel { margin: 0 22px 18px; }
+      .suggestion-list { display: grid; gap: 10px; max-height: 560px; overflow: auto; padding-right: 3px; }
+      .suggestion { padding: 15px 16px; border: 1px solid var(--line); border-radius: 13px; background: linear-gradient(145deg, #fffefa, #f7f8f2); box-shadow: 0 5px 16px #263c2608; }
+      .suggestion-head { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 7px; }
+      .suggestion-title { color: var(--ink); font-size: 13px; font-weight: 750; }
+      .priority { padding: 4px 8px; border-radius: 15px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+      .priority.high { color: #87392f; background: #f8e5df; }
+      .priority.medium { color: #65501e; background: #f5efd9; }
+      .priority.low { color: #435749; background: #e9eee7; }
+      .suggestion-meta { color: var(--green-dark); font-size: 11px; line-height: 1.55; overflow-wrap: anywhere; }
+      .suggestion p { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
+      .suggestion p strong { color: var(--ink); }
+      .tag { display: inline-block; margin: 2px 4px 2px 0; padding: 4px 8px; border-radius: 20px; color: #425346; background: #edf1e9; font-size: 10px; font-weight: 700; }
+      .tag.good { color: var(--green-dark); background: var(--green-pale); }
+      .tag.warn { color: #87392f; background: #f8e5df; }
+      .report-details { padding: 0 22px 22px; }
+      .tree-controls { display: flex; flex-wrap: wrap; gap: 12px; padding: 16px 22px; }
+      .tree-controls label { min-width: 190px; flex: 1; margin: 0; }
+      .tree-controls select { max-width: 260px; margin-top: 7px; }
+      .tree-panel { margin: 0 22px 22px; }
+      .tree-output { max-height: 720px; overflow: auto; }
+      .tree-list { display: grid; gap: 8px; margin: 0; padding-left: 0; list-style: none; }
+      .tree-children { display: grid; gap: 5px; margin: 7px 0 5px; padding-left: 21px; border-left: 1px solid #d7e2d2; list-style: none; }
+      .tree-directory > details > summary { padding: 7px 9px; border-radius: 8px; color: var(--ink); font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; }
+      .tree-directory > details > summary:hover { background: #f1f5ec; }
+      .tree-directory > details > summary::before { display: inline-block; width: 13px; height: 10px; margin-right: 9px; border-radius: 2px; background: #91ae7d; clip-path: polygon(0 18%, 43% 18%, 55% 38%, 100% 38%, 100% 100%, 0 100%); content: ""; }
+      .tree-file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 5px 4px; }
+      .tree-file { color: var(--ink); font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+      .tree-file::before { display: inline-block; width: 9px; height: 12px; margin-right: 9px; border: 1.5px solid var(--green); border-radius: 2px; background: linear-gradient(to bottom, transparent 28%, var(--green) 30% 38%, transparent 40% 60%, var(--green) 62% 70%, transparent 72%); content: ""; vertical-align: -2px; }
+      .tree-file-count { color: var(--muted); font-size: 10px; }
+      .tree-connections { display: grid; gap: 5px; margin: 2px 0 5px; padding-left: 22px; list-style: none; }
+      .tree-connection { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; font-size: 11px; }
+      .tree-edge { margin-right: 5px; color: var(--green-dark); font-size: 10px; font-weight: 800; text-transform: uppercase; }
+      .tree-target { color: var(--ink); font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+      .tree-target-link { color: var(--green-dark); font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+      .tree-target-link:hover { color: var(--green); }
+      .tree-connection:target { padding: 4px 6px; border-radius: 7px; background: var(--green-pale); }
+      .tree-status { margin-left: 6px; color: var(--muted); font-size: 10px; }
+      .tree-reference { color: var(--danger); font-size: 11px; }
+      .tree-note { padding: 0 17px 16px; }
+      details { border-top: 1px solid var(--line); }
+      details:last-child { border-bottom: 1px solid var(--line); }
+      summary { padding: 14px 3px; cursor: pointer; color: var(--ink); font-size: 13px; font-weight: 700; }
+      .detail-content { padding: 0 3px 16px; }
+      .table-wrap { max-height: 380px; overflow: auto; border: 1px solid var(--line); border-radius: 9px; }
+      table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
+      th, td { padding: 9px 10px; border-bottom: 1px solid #e4e9df; vertical-align: top; }
+      th { position: sticky; top: 0; color: var(--ink); background: #eef3e9; }
+      td { color: var(--muted); overflow-wrap: anywhere; }
+      tr:last-child td { border-bottom: 0; }
+      .note-list { display: grid; gap: 7px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+      footer { padding: 0 0 30px; color: var(--subtle); font-size: 11px; text-align: center; }
+
+      @media (max-width: 900px) {
+        .hero { grid-template-columns: 1fr; gap: 20px; }
+        .hero > div:first-child { max-width: 760px; }
+        .scope-note { max-width: 640px; }
+      }
+
+      @media (max-width: 760px) {
+        .shell { width: min(100% - 32px, 1200px); }
+        header { padding-bottom: 36px; }
+        .form-row { grid-template-columns: minmax(0, 1fr) 145px; }
+        .form-row .submit { grid-column: 1 / -1; }
+        .summary-grid { grid-template-columns: repeat(2, 1fr); }
+        .report-grid { grid-template-columns: 1fr; }
+        .guide-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .report-head { align-items: flex-start; }
+        .analyzer-heading, .analyzer-body { padding-left: 20px; padding-right: 20px; }
+      }
+
+      @media (max-width: 520px) {
+        .shell { width: min(100% - 24px, 1200px); }
+        header { padding: 18px 0 30px; }
+        main { padding-bottom: 52px; }
+        .hero { gap: 18px; margin-bottom: 22px; }
+        h1 { margin-top: 10px; font-size: clamp(36px, 11vw, 52px); }
+        .hero p { font-size: 14px; }
+        .scope-note { padding: 18px; }
+        .analyzer-heading { align-items: flex-start; flex-direction: column; gap: 10px; padding: 18px; }
+        .analyzer-body { padding: 17px 18px 19px; }
+        .form-row { grid-template-columns: 1fr; }
+        .form-row .submit { grid-column: auto; }
+        .limit-pill { white-space: normal; }
+        .summary-grid { padding: 14px; gap: 8px; }
+        .metric { padding: 12px; }
+        .metric-value { font-size: 22px; }
+        .report-grid, .report-details { padding-left: 14px; padding-right: 14px; }
+        .setup-guide-panel { margin: 14px; padding: 0 14px 14px; }
+        .setup-guide-panel > .panel-title { margin-right: -14px; margin-left: -14px; }
+        .guide-facts { grid-template-columns: 1fr; }
+        .suggestion-panel { margin-left: 14px; margin-right: 14px; }
+        .report-head { align-items: flex-start; flex-direction: column; padding: 18px; }
+        .header-actions { width: 100%; }
+        .download { width: 100%; justify-content: center; }
+        .view-toggle { width: calc(100% - 28px); margin: 14px 14px 0; }
+        .view-button { flex: 1; }
+        .tree-controls { padding: 14px; }
+        .tree-controls select { max-width: none; }
+        .tree-panel { margin: 0 14px 14px; }
+        .panel-title { align-items: flex-start; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="12" r="2.2"></circle>
+              <circle cx="18" cy="6" r="2.2"></circle>
+              <circle cx="18" cy="18" r="2.2"></circle>
+              <path d="M8.2 11.1 15.8 6.9M8.2 12.9l7.6 4.2"></path>
+            </svg>
+          </div>
+          <div>CACI<small>Repository intelligence</small></div>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div>
+            <div class="eyebrow">Structural code analysis</div>
+            <h1>Understand how a <span class="hero-highlight">codebase</span> fits together.</h1>
+            <p>Paste a public GitHub repository URL to map source files, symbols, parsing issues, code relationships, and actionable maintainability suggestions.</p>
+          </div>
+          <div class="scope-note">
+            <div class="scope-kicker"><span aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.2 2.8 2.8 6.2-6"></path></svg></span> Safe by design</div>
+            <strong>Read-only analysis</strong>
+            Source is analyzed temporarily and never executed. Review code structure, relationships, and maintainability signals—not a security or defect audit.
+          </div>
+        </section>
+
+        <section class="analyzer" aria-label="Analyze a repository">
+          <div class="analyzer-heading">
+            <div>
+              <div class="eyebrow">Start here</div>
+              <h2>Analyze a public repository</h2>
+              <p>Paste a GitHub URL to build a structural report in seconds.</p>
+            </div>
+            <span class="limit-pill">Up to 500 source files</span>
+          </div>
+          <div class="analyzer-body">
+            <form id="analysis-form">
+              <div class="form-row">
+                <div>
+                  <label for="repository-url">GitHub repository URL</label>
+                  <input id="repository-url" name="repository_url" type="url" required maxlength="2048" placeholder="https://github.com/owner/repository" autocomplete="url" aria-describedby="repository-url-hint">
+                </div>
+                <div>
+                  <label for="depth">Context depth</label>
+                  <select id="depth" name="depth" aria-label="Context depth">
+                    <option value="1">1 step</option>
+                    <option value="2" selected>2 steps</option>
+                    <option value="3">3 steps</option>
+                  </select>
+                </div>
+                <button id="submit" class="submit" type="submit">Analyze repository
+                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M10 4l6 6-6 6"></path></svg>
+                </button>
+              </div>
+              <p id="repository-url-hint" class="hint">Public repositories only · source files up to 1 MB each · GitHub may rate-limit repeated requests</p>
+              <details class="advanced-options">
+                <summary>Advanced options <span>API key, if required</span></summary>
+                <div class="api-key-row">
+                  <label for="api-key">API key</label>
+                  <input id="api-key" name="api_key" type="password" autocomplete="off" placeholder="Enter the key provided by your administrator">
+                </div>
+              </details>
+            </form>
+            <div id="status" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section id="report" class="analyzer hidden" aria-live="polite"></section>
+      </main>
+      <footer>CACI · Source is analyzed in memory and temporary storage; no report history is retained by this service.</footer>
+    </div>
+
+    <script>
+      const form = document.getElementById("analysis-form");
+      const submitButton = document.getElementById("submit");
+      const statusBox = document.getElementById("status");
+      const reportBox = document.getElementById("report");
+      let lastReport = null;
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+      }
+
+      function number(value) {
+        return Number(value || 0).toLocaleString();
+      }
+
+      function showStatus(message, kind = "") {
+        statusBox.className = `visible ${kind}`.trim();
+        statusBox.textContent = message;
+      }
+
+      function metric(value, label) {
+        return `<div class="metric"><div class="metric-value">${number(value)}</div><div class="metric-label">${escapeHtml(label)}</div></div>`;
+      }
+
+      function renderLanguages(languages) {
+        const entries = Object.entries(languages || {});
+        if (!entries.length) return '<p class="muted">No recognized source-language files were found.</p>';
+        const max = Math.max(...entries.map(([, counts]) => counts.discovered || 0), 1);
+        return `<div class="language-list">${entries.map(([language, counts]) => {
+          const value = counts.discovered || 0;
+          return `<div class="language-row"><span>${escapeHtml(language)}</span><div><div class="bar"><span style="width:${Math.max(3, value / max * 100)}%"></span></div><span class="language-status">${number(counts.parsed)} parsed · ${number(counts.unsupported)} parser unsupported</span></div><strong>${number(value)}</strong></div>`;
+        }).join("")}</div>`;
+      }
+
+      function renderErrors(errors) {
+        const items = errors?.items || [];
+        if (!items.length) return '<p class="muted">No parsing errors were reported.</p>';
+        return `<div class="error-list">${items.map((item) => {
+          const location = item.location ? `${item.location.file_path}:${item.location.start_line}` : item.file_path;
+          return `<div class="error-item"><strong>${escapeHtml(location)} · ${escapeHtml(item.kind)}</strong>${escapeHtml(item.message)}</div>`;
+        }).join("")}${errors.truncated ? '<p class="muted">Additional errors are included in the downloaded JSON report.</p>' : ""}</div>`;
+      }
+
+      function renderSuggestions(improvements) {
+        const items = improvements?.items || [];
+        if (!items.length) {
+          return `<p class="muted">No implemented ${escapeHtml(improvements?.scope || "source-code")} heuristics were triggered for this repository.</p>`;
+        }
+        return `<div class="suggestion-list">${items.slice(0, 100).map((finding) => {
+          const priority = ["high", "medium", "low"].includes(finding.priority) ? finding.priority : "low";
+          const related = (finding.related_locations || []).map((location) =>
+            `${location.file_path}:${location.start_line} (${location.name})`
+          );
+          return `<article class="suggestion">
+            <div class="suggestion-head"><span class="priority ${priority}">${escapeHtml(priority)} priority</span><span class="tag">${escapeHtml(finding.category)}</span><span class="suggestion-title">${escapeHtml(finding.title)}</span></div>
+            <div class="suggestion-meta">${escapeHtml(finding.file_path)}:${number(finding.start_line)}–${number(finding.end_line)} · ${escapeHtml(finding.rule_id)} · ${escapeHtml(finding.confidence)} confidence</div>
+            <p><strong>Evidence:</strong> ${escapeHtml(finding.evidence)}</p>
+            <p><strong>Suggestion:</strong> ${escapeHtml(finding.recommendation)}</p>
+            ${related.length > 1 ? `<p><strong>Matching locations:</strong> ${related.map(escapeHtml).join(" · ")}</p>` : ""}
+          </article>`;
+        }).join("")}</div>${items.length > 100 || improvements.total > improvements.included ? `<p class="hint">Showing the first 100 of ${number(improvements.total)} suggestions. Download JSON for all included findings.</p>` : ""}`;
+      }
+
+      function renderTable(collection, columns) {
+        const items = collection?.items || [];
+        if (!items.length) return '<p class="muted">No items discovered.</p>';
+        const headings = columns.map(([label]) => `<th>${escapeHtml(label)}</th>`).join("");
+        const rows = items.map((item) => `<tr>${columns.map(([, key]) => {
+          const value = key.split(".").reduce((object, part) => object?.[part], item);
+          const display = Array.isArray(value) ? value.join(", ") : value;
+          return `<td>${escapeHtml(display ?? "—")}</td>`;
+        }).join("")}</tr>`).join("");
+        return `<div class="table-wrap"><table><thead><tr>${headings}</tr></thead><tbody>${rows}</tbody></table></div>${collection.truncated ? `<p class="muted">Showing ${number(collection.included)} of ${number(collection.total)} items; download JSON for the complete report.</p>` : ""}`;
+      }
+
+      function renderFiles(files) {
+        if (!files?.length) return '<p class="muted">No source files discovered.</p>';
+        return `<div class="table-wrap"><table><thead><tr><th>File</th><th>Language</th><th>Status</th><th>Errors</th></tr></thead><tbody>${files.map((file) => `<tr><td>${escapeHtml(file.file_path)}</td><td>${escapeHtml(file.language)}</td><td><span class="tag ${file.status === "parsed" ? "good" : "warn"}">${escapeHtml(file.status)}</span></td><td>${number(file.errors?.length)}</td></tr>`).join("")}</tbody></table></div>`;
+      }
+
+      function renderDependencyTree(report, relationshipFilter) {
+        const relationships = report.details.relationships;
+        const filePaths = (report.files || []).map((file) => file.file_path).sort();
+        const fileSet = new Set(filePaths);
+        const nodesById = new Map((relationships.nodes?.items || []).map((node) => [node.symbol_id, node]));
+        const edgesBySource = new Map();
+        const addEdge = (source, target, type, label, status) => {
+          if (!source || (relationshipFilter !== "all" && relationshipFilter !== type)) return;
+          if (!edgesBySource.has(source)) edgesBySource.set(source, []);
+          const edges = edgesBySource.get(source);
+          const key = `${target || ""}|${type}|${label}|${status}`;
+          if (!edges.some((edge) => edge.key === key)) edges.push({ key, source, target, type, label, status });
+        };
+
+        for (const dependency of relationships.imports?.items || []) {
+          addEdge(
+            dependency.source_file,
+            dependency.target_file || null,
+            "imports",
+            dependency.module || dependency.resolved_module || "module",
+            dependency.resolution_status || "unknown"
+          );
+        }
+        for (const call of relationships.calls?.items || []) {
+          const source = call.location?.file_path;
+          const targetNode = call.callee_symbol_id ? nodesById.get(call.callee_symbol_id) : null;
+          const target = targetNode?.file_path;
+          if (!source || !target || source === target) continue;
+          addEdge(
+            source,
+            target,
+            "calls",
+            call.callee_name || "call",
+            call.resolution_status || "unknown"
+          );
+        }
+        for (const edges of edgesBySource.values()) {
+          edges.sort((left, right) =>
+            `${left.type}:${left.target || left.label}`.localeCompare(`${right.type}:${right.target || right.label}`)
+          );
+        }
+
+        const anchorId = (path) =>
+          `file-${Array.from(path, (character) => character.charCodeAt(0).toString(16)).join("-")}`;
+        const directory = { directories: new Map(), files: [] };
+        for (const path of filePaths) {
+          const parts = path.split("/");
+          const fileName = parts.pop();
+          let current = directory;
+          for (const part of parts) {
+            if (!current.directories.has(part)) {
+              current.directories.set(part, { directories: new Map(), files: [] });
+            }
+            current = current.directories.get(part);
+          }
+          current.files.push({ path, name: fileName });
+        }
+
+        const renderFile = (file) => {
+          const connections = edgesBySource.get(file.path) || [];
+          const renderedConnections = connections.map((edge) => {
+            const edgeLabel = `<span class="tree-edge">${escapeHtml(edge.type)}</span><span aria-hidden="true">→</span>`;
+            const status = `<span class="tree-status">${escapeHtml(edge.status)}</span>`;
+            if (edge.target && fileSet.has(edge.target)) {
+              return `<li class="tree-connection">${edgeLabel}<a class="tree-target-link" href="#${anchorId(edge.target)}">${escapeHtml(edge.target)}</a><span class="tree-status">(${escapeHtml(edge.label)}) · ${escapeHtml(edge.status)}</span></li>`;
+            }
+            return `<li class="tree-connection">${edgeLabel}<span class="tree-target">${escapeHtml(edge.label)}</span>${status}<span class="tree-reference">external or unresolved</span></li>`;
+          }).join("");
+          return `<li id="${anchorId(file.path)}"><div class="tree-file-row"><span class="tree-file">${escapeHtml(file.name)}</span><span class="tree-file-count">${number(connections.length)} connection${connections.length === 1 ? "" : "s"}</span></div>${renderedConnections ? `<ul class="tree-connections">${renderedConnections}</ul>` : ""}</li>`;
+        };
+
+        const renderDirectory = (name, contents) => {
+          const subdirectories = [...contents.directories.entries()]
+            .sort(([left], [right]) => left.localeCompare(right))
+            .map(([childName, child]) => renderDirectory(childName, child))
+            .join("");
+          const files = contents.files
+            .sort((left, right) => left.name.localeCompare(right.name))
+            .map(renderFile)
+            .join("");
+          return `<li class="tree-directory"><details open><summary>${escapeHtml(name)}/</summary><ul class="tree-children">${subdirectories}${files}</ul></details></li>`;
+        };
+        const rootContents = renderDirectory("Repository root", directory);
+        const includedRelations = [...edgesBySource.values()].reduce((total, edges) => total + edges.length, 0);
+        const limited = relationships.imports?.truncated || relationships.calls?.truncated || relationships.nodes?.truncated;
+        if (!filePaths.length) return '<p class="muted">No source files were discovered.</p>';
+        return `<p class="hint tree-note">Folders show the repository structure. Each file lists its outgoing imports and resolved cross-file calls; click a target to jump to that file. Showing ${number(includedRelations)} connections. These are inferred static links, not runtime execution paths.${limited ? " Some graph details were truncated by report limits." : ""}</p><ul class="tree-list">${rootContents}</ul>`;
+      }
+
+      function renderSetupGuide(guide) {
+        const facts = [
+          ...(guide.languages || []),
+          ...(guide.frameworks || []),
+          ...(guide.runtimes || []),
+          ...(guide.package_managers || [])
+        ];
+        const renderSteps = (steps) => {
+          if (!steps?.length) return '<p class="muted">No steps were identified.</p>';
+          return `<ol class="guide-list">${steps.map((step) => `<li><strong>${escapeHtml(step.title)}</strong> <span class="tag">${escapeHtml(step.evidence.status)}</span> — ${escapeHtml(step.description)}${(step.commands || []).map((command) => `<div class="guide-command"><code>${escapeHtml(command)}</code></div>`).join("")}</li>`).join("")}</ol>`;
+        };
+        const renderCommands = (commands) => {
+          if (!commands?.length) return '<p class="muted">No commands were identified.</p>';
+          return commands.map((command) => `<div class="guide-command"><strong>${escapeHtml(command.phase)}</strong> · <code>${escapeHtml(command.command)}</code><span class="tag">${escapeHtml(command.evidence.status)}</span>${command.detail ? `<p class="hint">${escapeHtml(command.detail)}</p>` : ""}</div>`).join("");
+        };
+        const dependencies = guide.dependencies || [];
+        const services = guide.external_services || [];
+        const platforms = guide.platform_guides || [];
+        const issues = guide.troubleshooting || [];
+        const missing = guide.missing_information || [];
+        return `<section class="report-panel setup-guide-panel">
+          <div class="panel-title"><span>Local setup guide</span><div class="guide-actions">
+            <button id="download-guide-json" class="download" type="button">Guide JSON</button>
+            <button id="download-guide-markdown" class="download" type="button">Guide Markdown</button>
+          </div></div>
+          <p class="guide-intro">Best-effort setup steps from recognized repository manifests and documentation. CACI detects many source languages, but detailed setup adapters and Tree-sitter symbol parsing are not available for every language; unsupported coverage is called out below. CACI never runs install scripts, builds containers, or contacts detected services.</p>
+          <div class="guide-facts">${facts.length ? facts.map((fact) => `<div class="guide-fact"><strong>${escapeHtml(fact.name)}</strong><span>${escapeHtml(fact.value || "Version not specified")}</span><small>${escapeHtml(fact.evidence.status)}</small></div>`).join("") : '<p class="muted">No project technologies were detected.</p>'}</div>
+          <div class="guide-section"><h4>Prerequisite checks</h4>${renderCommands(guide.prerequisites || [])}</div>
+          <div class="guide-section"><h4>Installation</h4>${renderSteps(guide.installation_steps || [])}</div>
+          <div class="guide-section"><h4>Configuration</h4>${renderSteps(guide.configuration_steps || [])}
+            ${guide.env_example ? `<p class="hint">Safe .env.example template — variable names only; all values are blank.</p><pre class="guide-safe-env">${escapeHtml(guide.env_example)}</pre>` : ""}
+          </div>
+          <div class="guide-section"><h4>Detected dependencies (${number(dependencies.length)})</h4>
+            ${dependencies.length ? `<div class="table-wrap"><table><thead><tr><th>Package</th><th>Version</th><th>Scope</th><th>Source</th><th>Evidence</th></tr></thead><tbody>${dependencies.slice(0, 40).map((dependency) => `<tr><td>${escapeHtml(dependency.name)}</td><td>${escapeHtml(dependency.version || "Not pinned")}</td><td>${escapeHtml(dependency.scope)}</td><td>${escapeHtml(dependency.source)}</td><td>${escapeHtml(dependency.evidence.status)}</td></tr>`).join("")}</tbody></table></div>${dependencies.length > 40 ? `<p class="hint">Showing 40 of ${number(dependencies.length)} dependencies.</p>` : ""}` : '<p class="muted">No dependencies were extracted.</p>'}
+          </div>
+          <div class="guide-section"><h4>Project commands</h4>${renderCommands(guide.commands || [])}</div>
+          <div class="guide-section"><h4>Databases and external services</h4>${services.length ? `<ul class="guide-list">${services.map((service) => `<li><strong>${escapeHtml(service.name)}</strong> · ${escapeHtml(service.evidence.status)}${service.evidence.source ? ` · ${escapeHtml(service.evidence.source)}` : ""}</li>`).join("")}</ul>` : '<p class="muted">No external services were detected.</p>'}</div>
+          <div class="guide-section"><h4>Docker</h4><p class="guide-intro">${guide.docker?.available ? "Docker configuration found; commands are suggestions and were not run." : "No Dockerfile or Compose configuration was found."}</p>${renderCommands(guide.docker?.commands || [])}</div>
+          <div class="guide-section"><h4>Windows, Linux, and macOS</h4>${platforms.map((platform) => `<details class="guide-subsection"><summary>${escapeHtml(platform.platform)}</summary><div class="guide-subsection-body">${renderSteps(platform.steps || [])}</div></details>`).join("")}</div>
+          <div class="guide-section"><h4>Troubleshooting</h4>${issues.length ? `<ul class="guide-list">${issues.map((issue) => `<li><strong>${escapeHtml(issue.issue)}</strong> — ${escapeHtml(issue.resolution)} <span class="tag">${escapeHtml(issue.evidence.status)}</span></li>`).join("")}</ul>` : '<p class="muted">No common setup issues were detected.</p>'}</div>
+          <div class="guide-section"><h4>Information to confirm</h4>${missing.length ? `<ul class="guide-list">${missing.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : '<p class="muted">No missing setup details were identified.</p>'}</div>
+          <p class="guide-warning">Evidence labels describe how the information was found. “Verified” means present in repository metadata or docs, not that the setup was executed successfully.</p>
+        </section>`;
+      }
+
+      function renderReport(report) {
+        lastReport = report;
+        const summary = report.summary;
+        const detail = report.details;
+        const relationshipCounts = report.summary;
+        const errors = report.errors;
+        const improvements = report.improvements;
+        reportBox.innerHTML = `
+          <div class="report-head">
+            <div class="report-title">
+              <span class="report-kicker">Analysis complete</span>
+              <h2>${escapeHtml(report.repository.name)}</h2>
+              <a class="repo-link" href="${escapeHtml(report.repository.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(report.repository.url)} ↗</a>
+              <div class="hint">Default branch: ${escapeHtml(report.repository.default_branch)} · Generated ${escapeHtml(new Date(report.generated_at).toLocaleString())}</div>
+            </div>
+            <div class="header-actions">
+              <button id="download-report" class="download" type="button">Download report
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 14v3h12v-3"></path></svg>
+              </button>
+            </div>
+          </div>
+          <nav class="view-toggle" aria-label="Report display">
+            <button id="report-view-button" class="view-button" type="button" aria-pressed="true">Report view</button>
+            <button id="tree-view-button" class="view-button" type="button" aria-pressed="false">Dependency tree</button>
+          </nav>
+          <div id="report-view">
+          ${renderSetupGuide(report.setup_guide)}
+          <div class="summary-grid">
+            ${metric(summary.files_discovered, "Source files discovered")}
+            ${metric(summary.functions, "Functions and methods")}
+            ${metric(summary.classes, "Classes and types")}
+            ${metric(summary.graph_edges, "Code relationships")}
+            ${metric(summary.exports, "Exports")}
+            ${metric(summary.files_failed, "Files with parse errors")}
+            ${metric(summary.files_unsupported, "Unsupported grammars")}
+            ${metric(summary.imports, "Imports")}
+            ${metric(summary.unresolved_relationships, "Unresolved relationships")}
+            ${metric(improvements.total, "Code improvement suggestions")}
+            ${metric(improvements.by_priority.high, "High-priority suggestions")}
+          </div>
+          <section class="report-panel suggestion-panel">
+            <div class="panel-title">Code improvement suggestions <span class="tag ${improvements.total ? "warn" : "good"}">${number(improvements.total)} found · ${escapeHtml(improvements.scope || "source checks")}</span></div>
+            <div class="panel-body"><p class="hint">Suggestions are evidence-based heuristics, ordered by priority. Review them in context; they are not automatic fixes or proof of a defect.</p>${renderSuggestions(improvements)}</div>
+          </section>
+          <div class="report-grid">
+            <section class="report-panel"><div class="panel-title">Language coverage <span class="tag">${number(summary.files_parsed)} parsed</span></div><div class="panel-body">${renderLanguages(report.languages)}<p class="hint">Grammars: ${(report.supported_grammars || []).map(escapeHtml).join(", ")}</p></div></section>
+            <section class="report-panel"><div class="panel-title">Parsing issues <span class="tag ${errors.total ? "warn" : "good"}">${number(errors.total)} found</span></div><div class="panel-body">${renderErrors(errors)}</div></section>
+            <section class="report-panel"><div class="panel-title">Relationship analysis</div><div class="panel-body"><span class="tag good">${number(relationshipCounts.resolved_dependencies)} resolved</span><span class="tag">${number(relationshipCounts.external_relationships)} external</span><span class="tag warn">${number(relationshipCounts.unresolved_relationships)} unresolved</span><p class="hint">${number(relationshipCounts.graph_nodes)} graph nodes and ${number(relationshipCounts.graph_edges)} graph edges. ${number(relationshipCounts.contexts_included)} function contexts included${relationshipCounts.contexts_omitted ? `; ${number(relationshipCounts.contexts_omitted)} omitted by the report limit` : ""}.</p></div></section>
+            <section class="report-panel"><div class="panel-title">Analysis limits</div><div class="panel-body"><span class="tag">${number(summary.source_files_skipped_large)} large files skipped</span><span class="tag">${number(summary.source_files_skipped_limit)} files beyond limit</span><p class="hint">${(report.notes || []).map(escapeHtml).join("<br>")}</p></div></section>
+          </div>
+          <div class="report-details">
+            <details open><summary>Source files (${number(summary.files_discovered)})</summary><div class="detail-content">${renderFiles(report.files)}</div></details>
+            <details><summary>Functions (${number(detail.functions.total)})</summary><div class="detail-content">${renderTable(detail.functions, [["Name", "name"], ["File", "location.file_path"], ["Lines", "location.start_line"], ["Parameters", "parameters"]])}</div></details>
+            <details><summary>Classes and types (${number(detail.classes.total)})</summary><div class="detail-content">${renderTable(detail.classes, [["Name", "name"], ["Kind", "kind"], ["File", "location.file_path"], ["Lines", "location.start_line"], ["Bases", "bases"]])}</div></details>
+            <details><summary>Imports (${number(detail.imports.total)})</summary><div class="detail-content">${renderTable(detail.imports, [["Module", "module"], ["Names", "names"], ["File", "location.file_path"], ["Line", "location.start_line"]])}</div></details>
+            <details><summary>Exports (${number(detail.exports.total)})</summary><div class="detail-content">${renderTable(detail.exports, [["Name", "name"], ["Local name", "local_name"], ["Kind", "kind"], ["Module", "module"], ["File", "location.file_path"], ["Line", "location.start_line"]])}</div></details>
+            <details><summary>Calls (${number(detail.calls.total)})</summary><div class="detail-content">${renderTable(detail.calls, [["Callee", "callee_name"], ["Caller", "caller_name"], ["File", "location.file_path"], ["Line", "location.start_line"]])}</div></details>
+            <details><summary>Dependency edges (${number(detail.relationships.edges.total)})</summary><div class="detail-content">${renderTable(detail.relationships.edges, [["From", "source_id"], ["Relationship", "relationship_type"], ["To", "target_id"], ["Resolution", "resolution_status"]])}</div></details>
+            <details><summary>Ranked function contexts (${number(detail.contexts.total)})</summary><div class="detail-content">${renderTable(detail.contexts, [["Target", "target_symbol_id"], ["Depth", "depth"], ["Related symbols", "ranked_symbols.length"], ["Relationships", "relationship_count"]])}<p class="hint">Contexts rank structurally related symbols; they do not represent defect severity.</p></div></details>
+          </div>
+          </div>
+          <section id="tree-view" class="hidden">
+            <div class="tree-controls">
+              <label for="tree-filter">Relationships
+                <select id="tree-filter"><option value="all">Imports and calls</option><option value="imports">Imports only</option><option value="calls">Calls only</option></select>
+              </label>
+            </div>
+            <section class="report-panel tree-panel"><div class="panel-title">Repository structure and file connections <span class="tag">${number(summary.graph_edges)} graph edges</span></div><div id="tree-output" class="panel-body tree-output"></div></section>
+          </section>`;
+        reportBox.classList.remove("hidden");
+        document.getElementById("download-report").addEventListener("click", downloadReport);
+        document.getElementById("download-guide-json").addEventListener("click", () => downloadSetupGuide("json"));
+        document.getElementById("download-guide-markdown").addEventListener("click", () => downloadSetupGuide("markdown"));
+        const reportView = document.getElementById("report-view");
+        const treeView = document.getElementById("tree-view");
+        const reportButton = document.getElementById("report-view-button");
+        const treeButton = document.getElementById("tree-view-button");
+        const showTree = (visible) => {
+          reportView.classList.toggle("hidden", visible);
+          treeView.classList.toggle("hidden", !visible);
+          reportButton.setAttribute("aria-pressed", String(!visible));
+          treeButton.setAttribute("aria-pressed", String(visible));
+        };
+        const refreshTree = () => {
+          document.getElementById("tree-output").innerHTML = renderDependencyTree(
+            report,
+            document.getElementById("tree-filter").value
+          );
+        };
+        reportButton.addEventListener("click", () => showTree(false));
+        treeButton.addEventListener("click", () => {
+          showTree(true);
+          refreshTree();
+        });
+        document.getElementById("tree-filter").addEventListener("change", refreshTree);
+      }
+
+      function downloadReport() {
+        if (!lastReport) return;
+        const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${lastReport.repository.name.replace(/[^A-Za-z0-9._-]+/g, "-")}-caci-report.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function downloadSetupGuide(format) {
+        if (!lastReport?.setup_guide) return;
+        const guide = lastReport.setup_guide;
+        const suffix = lastReport.repository.name.replace(/[^A-Za-z0-9._-]+/g, "-");
+        const isMarkdown = format === "markdown";
+        const content = isMarkdown
+          ? lastReport.setup_guide_markdown
+          : JSON.stringify(guide, null, 2);
+        const type = isMarkdown ? "text/markdown" : "application/json";
+        const extension = isMarkdown ? "md" : "json";
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${suffix}-setup-guide.${extension}`;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        reportBox.classList.add("hidden");
+        statusBox.className = "";
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<span class="spinner"></span>Analyzing…';
+        showStatus("Fetching public source and building the structural report. Larger repositories may take a little longer.");
+
+        const headers = { "Content-Type": "application/json" };
+        const apiKey = document.getElementById("api-key").value.trim();
+        if (apiKey) headers["X-API-Key"] = apiKey;
+
+        try {
+          const response = await fetch("/api/analyze", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              repository_url: document.getElementById("repository-url").value.trim(),
+              depth: Number(document.getElementById("depth").value)
+            })
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.detail || `Analysis failed (${response.status}).`);
+          statusBox.className = "";
+          renderReport(result);
+          reportBox.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (error) {
+          showStatus(error.message || "Analysis failed. Please try again.", "error");
+        } finally {
+          submitButton.disabled = false;
+          submitButton.innerHTML = 'Analyze repository <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M10 4l6 6-6 6"></path></svg>';
+        }
+      });
+    </script>
+  </body>
+</html>
