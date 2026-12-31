@@ -47,15 +47,9 @@ def build_analysis_report(
     )
     improvements = analyze_code_practices(repository_path, parsed_report)
     graph = context["graph"]
-    nodes_by_id = {node["symbol_id"]: node for node in graph["nodes"]}
-    tree_nodes_by_id = {
-        node["symbol_id"]: node for node in graph["nodes"] if node["kind"] == "file"
-    }
-    for call in graph["calls"][:MAX_RELATIONSHIP_ITEMS]:
-        for symbol_id in (call["caller_symbol_id"], call["callee_symbol_id"]):
-            if symbol_id in nodes_by_id:
-                tree_nodes_by_id[symbol_id] = nodes_by_id[symbol_id]
-    tree_nodes = list(tree_nodes_by_id.values())
+    file_nodes = [node for node in graph["nodes"] if node["kind"] == "file"]
+    symbol_nodes = [node for node in graph["nodes"] if node["kind"] not in {"file", "module"}]
+    tree_nodes = file_nodes + symbol_nodes
 
     classes = parsed["classes"]
     functions = parsed["functions"]
@@ -85,6 +79,7 @@ def build_analysis_report(
             "url": repository.url,
             "default_branch": repository.default_branch,
             "description": repository.description,
+            "visibility": "private" if repository.is_private else "public",
         },
         "summary": {
             "files_discovered": parsed["total_discovered_files"],
