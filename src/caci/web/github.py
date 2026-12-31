@@ -54,6 +54,7 @@ class GitHubRepository:
     downloaded_files: int
     skipped_large_files: int
     skipped_file_limit: int
+    is_private: bool = False
 
 
 class _GitHubRedirectHandler(HTTPRedirectHandler):
@@ -69,7 +70,11 @@ class _GitHubRedirectHandler(HTTPRedirectHandler):
                 headers,
                 response,
             )
-        return super().redirect_request(request, response, code, message, headers, new_url)
+        redirected = super().redirect_request(request, response, code, message, headers, new_url)
+        if redirected is not None and destination.hostname != "api.github.com":
+            redirected.remove_header("Authorization")
+            redirected.remove_header("authorization")
+        return redirected
 
 
 def parse_public_github_url(repository_url: str) -> tuple[str, str]:
@@ -103,8 +108,12 @@ def parse_public_github_url(repository_url: str) -> tuple[str, str]:
     return owner, name
 
 
-def fetch_public_repository(repository_url: str, destination: Path) -> GitHubRepository:
-    """Fetch and safely extract a bounded source-only snapshot of a public repo."""
+def fetch_public_repository(
+    repository_url: str,
+    destination: Path,
+    access_token: str | None = None,
+) -> GitHubRepository:
+    """Fetch a bounded repository snapshot, optionally using an installation token."""
     owner, name = parse_public_github_url(repository_url)
     repository_url = f"https://github.com/{owner}/{name}"
     opener = build_opener(_GitHubRedirectHandler())
@@ -112,6 +121,7 @@ def fetch_public_repository(repository_url: str, destination: Path) -> GitHubRep
     metadata = _fetch_json(
         opener,
         f"https://api.github.com/repos/{quote(owner)}/{quote(name)}",
+        access_token,
     )
     default_branch = metadata.get("default_branch")
     if not isinstance(default_branch, str) or not default_branch:
@@ -126,11 +136,17 @@ def fetch_public_repository(repository_url: str, destination: Path) -> GitHubRep
             413,
         )
 
-    archive_url = (
-        f"https://codeload.github.com/{quote(owner)}/{quote(name)}/zip/refs/heads/"
-        f"{quote(default_branch, safe='/')}"
-    )
-    archive_bytes = _read_url(opener, archive_url, MAX_ARCHIVE_BYTES)
+    if access_token:
+        archive_url = (
+            f"https://api.github.com/repos/{quote(owner)}/{quote(name)}/zipball/"
+            f"{quote(default_branch, safe='/')}"
+        )
+    else:
+        archive_url = (
+            f"https://codeload.github.com/{quote(owner)}/{quote(name)}/zip/refs/heads/"
+            f"{quote(default_branch, safe='/')}"
+        )
+    archive_bytes = _read_url(opener, archive_url, MAX_ARCHIVE_BYTES, access_token)
 
     try:
         downloaded_files, skipped_large_files, skipped_file_limit = _extract_source_files(
@@ -152,16 +168,21 @@ def fetch_public_repository(repository_url: str, destination: Path) -> GitHubRep
         downloaded_files=downloaded_files,
         skipped_large_files=skipped_large_files,
         skipped_file_limit=skipped_file_limit,
+        is_private=metadata.get("private") is True,
     )
 
 
-def _fetch_json(opener, url: str) -> dict[str, object]:
+def _fetch_json(opener, url: str, access_token: str | None = None) -> dict[str, object]:
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "CACI-Repository-Analyzer",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if access_token:
+        headers["Authorization"] = f"Bearer {access_token}"
     request = Request(
         url,
-        headers={
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "CACI-Repository-Analyzer",
-        },
+        headers=headers,
     )
     try:
         body = _read_response(opener, request, 1024 * 1024)
@@ -169,6 +190,11 @@ def _fetch_json(opener, url: str) -> dict[str, object]:
         if error.code == 404:
             raise GitHubRepositoryError(
                 "Repository not found or not publicly accessible.", 404
+            ) from error
+        if access_token and error.code == 403:
+            raise GitHubRepositoryError(
+                "The GitHub App does not have permission to access this repository.",
+                403,
             ) from error
         if error.code in {403, 429}:
             raise GitHubRepositoryError(
@@ -189,14 +215,33 @@ def _fetch_json(opener, url: str) -> dict[str, object]:
     return metadata
 
 
-def _read_url(opener, url: str, maximum_bytes: int) -> bytes:
-    request = Request(url, headers={"User-Agent": "CACI-Repository-Analyzer"})
+def _read_url(
+    opener,
+    url: str,
+    maximum_bytes: int,
+    access_token: str | None = None,
+) -> bytes:
+    headers = {"User-Agent": "CACI-Repository-Analyzer"}
+    if access_token:
+        headers.update(
+            {
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {access_token}",
+                "X-GitHub-Api-Version": "2022-11-28",
+            }
+        )
+    request = Request(url, headers=headers)
     try:
         return _read_response(opener, request, maximum_bytes)
     except HTTPError as error:
         if error.code == 404:
             raise GitHubRepositoryError(
                 "Could not download the repository's default branch.", 404
+            ) from error
+        if access_token and error.code == 403:
+            raise GitHubRepositoryError(
+                "The GitHub App does not have permission to download this repository.",
+                403,
             ) from error
         if error.code in {403, 429}:
             raise GitHubRepositoryError(
