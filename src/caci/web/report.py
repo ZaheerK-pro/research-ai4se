@@ -10,8 +10,10 @@ from caci.analysis.code_practices import analyze_code_practices
 from caci.context.context_builder import analyze_repository, context_analysis_to_dict
 from caci.parsing.language_registry import LanguageRegistry
 from caci.parsing.repository_parser import parse_repository
+from caci.setup_guide.exact import exact_setup_guide
 from caci.setup_guide.generator import build_setup_guide
 from caci.setup_guide.markdown import setup_guide_to_dict, setup_guide_to_markdown
+from caci.web.feature_discovery import discover_feature
 from caci.web.github import GitHubRepository
 
 MAX_DETAIL_ITEMS = 200
@@ -25,6 +27,8 @@ def build_analysis_report(
     repository_path: Path,
     repository: GitHubRepository,
     depth: int,
+    feature_query: str | None = None,
+    exact_results: bool = True,
 ) -> dict[str, Any]:
     """Run parsing and graph analysis, returning a human-oriented JSON report."""
     repository_path = repository_path.resolve()
@@ -35,6 +39,8 @@ def build_analysis_report(
         parsed_report,
         repository.full_name,
     )
+    if exact_results:
+        setup_guide = exact_setup_guide(setup_guide)
     context_result = analyze_repository(
         repository_path,
         depth=depth,
@@ -71,8 +77,9 @@ def build_analysis_report(
         for symbol in context_result.graph.nodes.values()
     )
 
-    return {
+    report = {
         "schema_version": 1,
+        "exact_results": exact_results,
         "generated_at": datetime.now(UTC).isoformat(),
         "repository": {
             "name": repository.full_name,
@@ -114,7 +121,10 @@ def build_analysis_report(
         },
         "improvements": improvements,
         "setup_guide": setup_guide_to_dict(setup_guide),
-        "setup_guide_markdown": setup_guide_to_markdown(setup_guide),
+        "setup_guide_markdown": setup_guide_to_markdown(
+            setup_guide,
+            exact_results=exact_results,
+        ),
         "details": {
             "classes": _bounded_list(classes),
             "functions": _bounded_list(functions),
@@ -139,6 +149,14 @@ def build_analysis_report(
             "Context bundles are limited to the first 100 discovered function targets to bound analysis time.",
         ],
     }
+    if feature_query and feature_query.strip():
+        report["feature_discovery"] = discover_feature(
+            repository_path,
+            context_result.graph,
+            feature_query,
+            exact_only=exact_results,
+        )
+    return report
 
 
 def _bounded_list(items: list[Any], limit: int = MAX_DETAIL_ITEMS) -> dict[str, Any]:
