@@ -45,6 +45,8 @@ class AnalysisRequest(BaseModel):
 
     repository_url: str = Field(min_length=1, max_length=2048)
     depth: int = Field(default=2, ge=0, le=3)
+    feature_query: str | None = Field(default=None, max_length=120)
+    exact_results: bool = True
 
 
 app = FastAPI(
@@ -233,7 +235,23 @@ def analyze(
                             403,
                         ) from private_error
                     raise
-            return build_analysis_report(repository_path, repository, request.depth)
+            if request.feature_query and request.feature_query.strip():
+                return build_analysis_report(
+                    repository_path,
+                    repository,
+                    request.depth,
+                    request.feature_query,
+                    request.exact_results,
+                )
+            if request.exact_results:
+                return build_analysis_report(repository_path, repository, request.depth)
+            else:
+                return build_analysis_report(
+                    repository_path,
+                    repository,
+                    request.depth,
+                    exact_results=False,
+                )
     except GitHubRepositoryError as error:
         raise HTTPException(status_code=error.status_code, detail=str(error)) from error
     except GitHubAppError as error:
